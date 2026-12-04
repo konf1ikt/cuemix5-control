@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CueMix 5</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 8px 12px; background: transparent; color: #d8d8d8;
+           font: 13px 'Liberation Sans', Arial, sans-serif; }
+    .row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+    label { width: 80px; flex: none; color: #9a9a9a; }
+    select, input { flex: 1; min-width: 0; background: #2d2d2d; color: #e8e8e8; border: 1px solid #444;
+                    border-radius: 3px; padding: 4px 6px; font: inherit; }
+    .hint { color: #7f7f7f; font-size: 12px; margin-top: 10px; line-height: 1.4; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="row" id="target-row">
+    <label for="target">Target</label>
+    <select id="target"></select>
+  </div>
+  <div class="row" id="step-row">
+    <label for="step">Step (dB)</label>
+    <input id="step" type="number" min="0.5" max="12" step="0.5" placeholder="2">
+  </div>
+  <div class="hint" id="hint">
+    Targets come from cuemix.config.json. Channel targets and <code>master</code> act on the mix
+    chosen with a Mix Select key (Phones by default). Hold a volume key to keep stepping.
+  </div>
+  <div class="hint hidden" id="mix-hint">
+    <b>Tap</b> switches the mix that channel and <code>master</code> keys control
+    (Phones &harr; Main).<br><b>Hold</b> (&frac12; s) mutes or unmutes the selected mix's master;
+    the key shows MUTED while it is muted. No settings.
+  </div>
+
+<script>
+let ws, ctx, actionUUID, settings = {};
+const $target = document.getElementById('target');
+const $step = document.getElementById('step');
+
+function save() {
+  settings = { target: $target.value };
+  const s = parseFloat($step.value);
+  if (Number.isFinite(s) && s > 0) settings.step = s;
+  ws.send(JSON.stringify({ event: 'setSettings', context: ctx, payload: settings }));
+  ws.send(JSON.stringify({ event: 'sendToPlugin', context: ctx, action: actionUUID, payload: { settings } }));
+}
+
+function fillTargets(list, def, defTarget) {
+  const current = settings.target || $target.value || defTarget || list[0];
+  $target.innerHTML = '';
+  for (const t of list) {
+    const o = document.createElement('option');
+    o.value = o.textContent = t;
+    $target.appendChild(o);
+  }
+  if (list.includes(current)) $target.value = current;
+  if (def) $step.placeholder = def;
+}
+
+function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+  ctx = inUUID;
+  const info = JSON.parse(inActionInfo);
+  actionUUID = info.action;
+  settings = (info.payload && info.payload.settings) || {};
+  if (actionUUID.endsWith('.mute')) document.getElementById('step-row').classList.add('hidden');
+  if (actionUUID.endsWith('.mixselect')) {
+    for (const id of ['target-row', 'step-row', 'hint']) document.getElementById(id).classList.add('hidden');
+    document.getElementById('mix-hint').classList.remove('hidden');
+    return; // nothing to configure
+  }
+  fillTargets(settings.target ? [settings.target] : []);
+  if (settings.step) $step.value = settings.step;
+
+  ws = new WebSocket('ws://127.0.0.1:' + inPort);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: inRegisterEvent, uuid: inUUID }));
+    ws.send(JSON.stringify({ event: 'sendToPlugin', context: ctx, action: actionUUID, payload: { request: 'targets' } }));
+  };
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.event === 'sendToPropertyInspector' && msg.payload && msg.payload.targets) {
+      fillTargets(msg.payload.targets, msg.payload.defaultStep, msg.payload.defaultTarget);
+      if (!settings.target) save(); // persist the default so the key and the panel agree
+    }
+    if (msg.event === 'didReceiveSettings' && msg.payload && msg.payload.settings) {
+      settings = msg.payload.settings;
+      if (settings.target) $target.value = settings.target;
+      $step.value = settings.step || '';
+    }
+  };
+}
+
+$target.addEventListener('change', save);
+$step.addEventListener('change', save);
+</script>
+</body>
+</html>

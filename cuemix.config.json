@@ -1,0 +1,19 @@
+{
+  "port": 9222,
+  "defaultMix": "phones",
+  "switchMixes": ["phones", "main"],
+  "stepDb": 2,
+  "maxDb": 6,
+  "targets": {
+    "main1-2":       { "input": "usb1-2" },
+    "line3-4":       { "input": "usb3-4" },
+    "line5-6":       { "input": "usb5-6" },
+    "line7-8":       { "input": "usb7-8" },
+    "line9-10":      { "input": "usb9-10" },
+    "phones1-2":     { "input": "usb-phones" },
+    "mic":           { "input": "mic1" },
+    "master":        { "bus": "selected" },
+    "phones-master": { "bus": "phones" },
+    "main-master":   { "bus": "main" }
+  }
+}

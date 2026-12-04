@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <rect width="144" height="144" fill="rgb(35,38,44)"/><rect x="10" y="10" width="124" height="36" rx="5" fill="#000" stroke="rgb(214,23,1)" stroke-width="3"/>
+  <text x="72" y="36.28" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" font-weight="700"
+        font-size="23" fill="rgb(220,221,222)" letter-spacing="0.5">MIX</text><rect x="14" y="56" width="116" height="38" rx="7" fill="rgb(214,23,1)"/>
+  <text x="72" y="82" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" font-size="19"
+        font-weight="700" fill="#000" letter-spacing="1">PHONES</text><rect x="14" y="100" width="116" height="38" rx="7" fill="none" stroke="rgb(158,159,160)" stroke-width="2"/>
+  <text x="72" y="126" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" font-size="19"
+        font-weight="400" fill="rgb(158,159,160)" letter-spacing="1">MAIN</text>
+</svg>

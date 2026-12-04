@@ -1,0 +1,13 @@
+{
+  "name": "cuemix5-control",
+  "version": "0.2.0",
+  "description": "Control MOTU CueMix 5 (UltraLite-mk5) mixer levels from the command line / Stream Deck via OpenDeck",
+  "private": true,
+  "bin": { "cuemix": "bin/cuemix" },
+  "main": "src/cuemix.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

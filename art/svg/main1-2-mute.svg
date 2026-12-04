@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <rect width="144" height="144" fill="rgb(35,38,44)"/><rect x="10" y="10" width="124" height="36" rx="5" fill="#000" stroke="rgb(200,200,200)" stroke-width="3"/>
+  <text x="72" y="36.28" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" font-weight="700"
+        font-size="23" fill="rgb(220,221,222)" letter-spacing="0.5">MAIN 1-2</text><rect x="18" y="68" width="108" height="44" rx="8" fill="rgb(207,31,37)"/>
+  <text x="72" y="98" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" font-size="22"
+        font-weight="700" fill="#000" letter-spacing="1">MUTE</text>
+</svg>

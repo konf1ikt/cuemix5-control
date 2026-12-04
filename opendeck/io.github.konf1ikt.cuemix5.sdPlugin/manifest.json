@@ -1,0 +1,55 @@
+{
+  "UUID": "io.github.konf1ikt.cuemix5",
+  "Name": "CueMix 5",
+  "Author": "konf1ikt",
+  "Description": "Volume and mute for MOTU CueMix 5 (UltraLite-mk5) mixer channels, with live level and mute feedback.",
+  "Version": "1.0.0",
+  "SDKVersion": 2,
+  "Icon": "icons/plugin",
+  "Category": "CueMix 5",
+  "URL": "https://github.com/konf1ikt/cuemix5-control",
+  "CategoryIcon": "icons/category",
+  "CodePath": "plugin.cjs",
+  "CodePathLin": "plugin.cjs",
+  "PropertyInspectorPath": "pi/index.html",
+  "OS": [{ "Platform": "linux" }],
+  "Software": { "MinimumVersion": "6.0" },
+  "Actions": [
+    {
+      "UUID": "io.github.konf1ikt.cuemix5.volumeup",
+      "Name": "Volume Up",
+      "Tooltip": "Raise a CueMix channel or master; shows the current level",
+      "Icon": "icons/action-up",
+      "States": [{ "Image": "icons/key-up", "ShowTitle": false }],
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.konf1ikt.cuemix5.volumedown",
+      "Name": "Volume Down",
+      "Tooltip": "Lower a CueMix channel or master; shows the current level",
+      "Icon": "icons/action-down",
+      "States": [{ "Image": "icons/key-down", "ShowTitle": false }],
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.konf1ikt.cuemix5.mute",
+      "Name": "Mute",
+      "Tooltip": "Toggle mute; lights red while muted",
+      "Icon": "icons/action-mute",
+      "States": [{ "Image": "icons/key-mute", "ShowTitle": false }],
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.konf1ikt.cuemix5.mixselect",
+      "Name": "Mix Select",
+      "Tooltip": "Tap: switch the mix the channel and Master keys control (Phones / Main). Hold: mute that mix's master.",
+      "Icon": "icons/action-mix",
+      "States": [{ "Image": "icons/key-mix", "ShowTitle": false }],
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": true
+    }
+  ]
+}

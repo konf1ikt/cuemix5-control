@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <rect width="144" height="144" fill="rgb(35,38,44)"/><rect x="10" y="10" width="124" height="36" rx="5" fill="#000" stroke="rgb(158,159,160)" stroke-width="3"/>
+  <text x="72" y="36.28" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" font-weight="700"
+        font-size="23" fill="rgb(220,221,222)" letter-spacing="0.5">PAGE</text>
+  <circle cx="72" cy="94" r="38" fill="#000"/>
+  <circle cx="72" cy="94" r="29" fill="none" stroke="rgb(20,122,255)" stroke-width="4"/>
+  <polyline points="66,81 80,94 66,107" fill="none"
+      stroke="rgb(220,221,222)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

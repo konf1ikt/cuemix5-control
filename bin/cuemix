@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { CueMix, MIXES, INPUTS, resolveNamed, readSelectedMix, writeSelectedMix, nextMix, switchableMixes } = require('../src/cuemix');
+
+const USAGE = `Usage: cuemix <command> <target> [value] [--mix <mix>]
+
+Commands:
+  up <target> [dB]      Raise by dB (default: stepDb from config)
+  down <target> [dB]    Lower by dB
+  set <target> <dB|off> Set an absolute level (e.g. -12, 0, off)
+  mute <target>         Toggle mute   (also: mute <target> on|off)
+  get <target>          Print current level
+  mix [<mix>|toggle]    Show or change the selected mix (shared with the OpenDeck plugin)
+  list                  Print configured targets, mixes and inputs
+
+<target> is a name from the config's "targets", or input:<input> / bus:<mix>
+/ index:<n>. Channel targets and "master" act on the selected mix (see
+"cuemix mix"); --mix overrides it for one command.
+
+Config: $CUEMIX_CONFIG, ~/.config/cuemix5-control/config.json, or the repo's
+cuemix.config.json (first found).`;
+
+function loadConfig() {
+  const candidates = [
+    process.env.CUEMIX_CONFIG,
+    path.join(os.homedir(), '.config', 'cuemix5-control', 'config.json'),
+    path.join(__dirname, '..', 'cuemix.config.json'),
+  ].filter(Boolean);
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  }
+  return { targets: {} };
+}
+
+function parseTarget(name, cfg, mix) {
+  const m = /^(input|bus|index):(.+)$/.exec(name);
+  if (m) return m[1] === 'input' ? { input: m[2], mix } : { [m[1]]: m[2] };
+  const t = resolveNamed(cfg, name, mix);
+  if (!t) throw new Error(`Unknown target "${name}". Run "cuemix list".`);
+  return { name, ...t };
+}
+
+const fmt = (r) => {
+  const level = r.db === null || r.db === undefined ? '-inf dB' : `${r.db.toFixed(1)} dB`;
+  return `${r.target.label}: ${level}${r.muted ? ' (muted)' : ''}`;
+};
+
+async function main(argv) {
+  const args = [];
+  let mix;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--mix') mix = argv[++i];
+    else if (argv[i] === '-h' || argv[i] === '--help') { console.log(USAGE); return; }
+    else args.push(argv[i]);
+  }
+  const [cmd, name, value] = args;
+  const cfg = loadConfig();
+
+  if (cmd === 'list') {
+    console.log('Targets:'); for (const [k, v] of Object.entries(cfg.targets || {})) console.log(`  ${k.padEnd(14)} ${JSON.stringify(v)}`);
+    console.log('Mixes:  ' + Object.keys(MIXES).join(', '));
+    console.log('Inputs: ' + Object.keys(INPUTS).join(', '));
+    return;
+  }
+  if (cmd === 'mix') {
+    const cur = readSelectedMix(cfg);
+    if (name) {
+      const next = name === 'toggle' ? nextMix(cfg, cur) : name;
+      if (!switchableMixes(cfg).includes(next)) throw new Error(`Mix must be one of: ${switchableMixes(cfg).join(', ')}`);
+      writeSelectedMix(next);
+      console.log(`selected mix: ${next}`);
+    } else console.log(`selected mix: ${cur}`);
+    return;
+  }
+  if (!cmd || !name) { console.error(USAGE); process.exitCode = 2; return; }
+
+  const cm = new CueMix(cfg);
+  // An explicit --mix pins a channel target or "master" to that mix for this command.
+  const target = parseTarget(name, cfg, mix || readSelectedMix(cfg));
+  if (mix && target.input !== undefined) target.mix = mix;
+  const num = value === undefined ? undefined : Number(value);
+  let r;
+  switch (cmd) {
+    case 'up':   r = await cm.up(target, num); break;
+    case 'down': r = await cm.down(target, num); break;
+    case 'get':  r = await cm.get(target); break;
+    case 'set':
+      if (value === undefined) throw new Error('set needs a dB value or "off"');
+      r = await cm.setDb(target, /^(off|-?inf)$/i.test(value) ? null : num);
+      break;
+    case 'mute':
+      r = await cm.mute(target, value === 'on' ? 1 : value === 'off' ? 0 : 'toggle');
+      break;
+    default: throw new Error(`Unknown command "${cmd}".\n\n${USAGE}`);
+  }
+  console.log(fmt(r));
+}
+
+main(process.argv.slice(2)).catch((e) => { console.error('cuemix: ' + e.message); process.exitCode = 1; });
